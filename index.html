@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4760FF">
+    <title>LSL - Coming Soon</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #4760FF;
+        color: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      main {
+        width: min(100%, 48rem);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 8vw, 4.5rem);
+        font-weight: 400;
+      }
+
+      p {
+        margin: 0;
+        font-size: clamp(1.15rem, 3vw, 1.75rem);
+        line-height: 1.5;
+      }
+
+      button {
+        min-height: 3.25rem;
+        border: 0;
+        border-radius: 0.25rem;
+        padding: 0.8rem 1.4rem;
+        background: #fff;
+        color: #4760FF;
+        font: inherit;
+        font-size: 1.1rem;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.75;
+      }
+
+      #music-status {
+        min-height: 1.5em;
+        font-size: 1rem;
+      }
+
+      .logo {
+        display: block;
+        width: min(235px, 70vw);
+        height: auto;
+        margin-top: 1.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LSL is coming soon</h1>
+      <p>Lee’s Summit Local is getting ready to go live online.</p>
+      <button id="music-button" type="button" disabled>
+        Loading music...
+      </button>
+      <p id="music-status" role="status" aria-live="polite">
+        Loading music...
+      </p>
+      <img class="logo" src="LSLLogo.png" alt="LSL">
+    </main>
+
+    <audio id="background-music" src="LSLbackgroundmus.mp3" preload="metadata"></audio>
+    <script>
+      const music = document.querySelector("#background-music");
+      const button = document.querySelector("#music-button");
+      const status = document.querySelector("#music-status");
+      music.loop = true;
+
+      music.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(music.duration) && music.duration > 0) {
+          button.disabled = false;
+          button.textContent = "Play some music?";
+          status.textContent = "";
+        } else {
+          status.textContent = "The music failed to play.";
+        }
+      });
+
+      music.addEventListener("error", () => {
+        button.disabled = true;
+        button.textContent = "Music unavailable";
+        status.textContent = "We couldn't load the music file :(";
+      });
+
+      button.addEventListener("click", async () => {
+        if (!Number.isFinite(music.duration) || music.duration <= 0) return;
+
+        music.currentTime = Math.random() * music.duration;
+        status.textContent = "Starting the music…";
+        try {
+          await music.play();
+          button.disabled = true;
+          button.textContent = "Playing...";
+          status.textContent = "Enjoy the music!";
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "Play background music";
+          status.textContent = "Music could not start. Please try again.";
+          console.error("Could not play LSL background music:", error);
+        }
+      });
+    </script>
+  </body>
+</html>
