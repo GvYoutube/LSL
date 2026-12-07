@@ -1,189 +1,240 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#4760FF">
-    <title>LSL - Coming Soon</title>
-    <style>
-      @font-face {
-        font-family: LSLStyle;
-        src: url("Monlam Uni Sans Serif.ttf") format("truetype");
-        font-weight: normal;
-        font-style: normal;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4760FF">
+  <title>Home | LSL</title>
+  <style>
+    @font-face {
+      font-family: LSL;
+      src: url("Monlam%20Uni%20Sans%20Serif.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      font-family: LSL, Arial, sans-serif;
+      color: #252a31;
+      background: #f2f4f7;
+      --blue: #4760ff;
+      --muted: #626b76;
+      --line: #d7dce2;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; }
+    a { color: #2947d3; }
+    header, .card { background: white; border: 1px solid var(--line); }
+    header { border-width: 0 0 1px; }
+    .bar, main { width: min(100% - 2rem, 1180px); margin: auto; }
+    .bar {
+      min-height: 72px; display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
+    .brand img { width: 80px; height: auto; }
+    .brand small { display: block; color: var(--muted); }
+    nav { display: flex; gap: 1.2rem; }
+    nav a { text-decoration: none; }
+    main { padding: 1.5rem 0 2rem; }
+    .hero {
+      display: grid; grid-template-columns: 1fr 200px; align-items: center;
+      gap: 2rem; padding: clamp(1.25rem, 4vw, 2.5rem);
+      border-top: 4px solid var(--blue); box-shadow: 0 1px 3px #16223314;
+    }
+    .hero img { width: 100%; }
+    .eyebrow { color: var(--blue); font-weight: bold; text-transform: uppercase; }
+    h1 { margin: .4rem 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: normal; }
+    .intro { color: var(--muted); font-size: 1.1rem; line-height: 1.5; }
+    .actions, .music { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+    .button, button {
+      display: inline-flex; min-height: 44px; align-items: center;
+      justify-content: center; padding: .65rem 1rem;
+      border: 1px solid var(--blue); border-radius: 3px;
+      background: var(--blue); color: white; font: inherit;
+      text-decoration: none; cursor: pointer;
+    }
+    .button.secondary { color: #2947d3; background: white; }
+    button:disabled { opacity: .7; cursor: not-allowed; }
+    .music { margin-top: 1rem; }
+    .music p { margin: 0; color: var(--muted); font-size: .85rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .card { padding: 1.1rem 1.25rem; box-shadow: 0 1px 3px #16223314; }
+    .card h2 { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 1rem; font-size: 1rem; }
+    .card h2 small { color: var(--muted); font-weight: normal; }
+    .current { display: flex; align-items: center; gap: 1rem; }
+    #temp { font-size: 2.8rem; }
+    .muted, .stats { color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .8rem; }
+    .stats strong { display: block; color: #252a31; font-size: .95rem; font-weight: normal; }
+    .placeholder { min-height: 6rem; display: grid; place-items: center; padding: 1rem; background: #f8f9fa; border: 1px solid var(--line); text-align: center; color: var(--muted); }
+    .ticker { display: flex; margin-top: 1rem; background: #343a40; color: white; }
+    .ticker strong { padding: .7rem 1rem; background: var(--blue); white-space: nowrap; }
+    .ticker strong.alert { background: #b42318; }
+    #ticker { align-self: center; margin: 0; padding: .5rem .8rem; font-size: .9rem; }
+    .footnote { color: var(--muted); font-size: .78rem; }
+    .error { color: #b42318 !important; }
+    @media (max-width: 700px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero img { width: 140px; grid-row: 1; justify-self: center; }
+    }
+    @media (max-width: 560px) {
+      .bar { align-items: flex-start; flex-direction: column; padding: .75rem 0; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <img src="LSLLogo.png" alt="LSL">
+        <span>Lee's Summit Local<small>Your community channel</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="channel.html">Watch</a>
+        <a href="/ccc">Become a CCC</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <div>
+        <p class="eyebrow">Lee's Summit Local</p>
+        <h1>LSL is coming soon</h1>
+        <p class="intro">Lee's Summit Local is getting ready to go live online. Check the weather and preview the channel while we get things ready.</p>
+        <div class="actions">
+          <a class="button" href="channel.html">Watch the channel</a>
+          <a class="button secondary" href="/ccc">Become a CCC</a>
+        </div>
+        <div class="music">
+          <button id="music-button" disabled>Loading music...</button>
+          <p id="music-status" role="status" aria-live="polite">Loading music...</p>
+          <p id="credit" hidden>Theme by <a href="https://scratch.mit.edu/users/ComposingBoy">ComposingBoy</a></p>
+        </div>
+      </div>
+      <img src="LSLLogo.png" alt="">
+    </section>
+
+    <section class="grid" aria-label="Local updates">
+      <section class="card">
+        <h2>Lee's Summit Weather <small id="weather-updated">Waiting for data</small></h2>
+        <div class="current"><span id="temp">--°</span><span class="muted"><span id="summary">Conditions loading</span><br>Feels like <span id="feels">--°</span></span></div>
+        <div class="stats">
+          <div>Today's high<strong id="high">--°</strong></div>
+          <div>Today's low<strong id="low">--°</strong></div>
+          <div>Wind<strong id="wind">-- mph</strong></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Local Headlines <small>News desk</small></h2>
+        <div class="placeholder">Local headlines will appear here when an LSL news source is connected.</div>
+      </section>
+    </section>
+
+    <footer class="ticker">
+      <strong id="ticker-label">LSL UPDATE</strong>
+      <p id="ticker" role="status" aria-live="polite">Live weather and alerts will appear here when the Pi API is connected.</p>
+    </footer>
+    <p class="footnote">Weather from Open-Meteo. Alerts from the National Weather Service. Follow official instructions during emergencies.</p>
+  </main>
+
+  <audio id="theme" src="LSLTheme.mp3" preload="metadata"></audio>
+  <script src="lsl-config.js"></script>
+  <script>
+    const api = (window.LSL_API_BASE_URL || "").replace(/\/+$/, "");
+    const theme = document.querySelector("#theme");
+    const musicButton = document.querySelector("#music-button");
+    const musicStatus = document.querySelector("#music-status");
+    const credit = document.querySelector("#credit");
+    theme.loop = true;
+
+    theme.addEventListener("loadedmetadata", () => {
+      musicButton.disabled = false;
+      musicButton.textContent = "Play some music?";
+      musicStatus.textContent = "";
+    });
+    theme.addEventListener("error", () => {
+      musicButton.textContent = "Music unavailable";
+      musicStatus.textContent = "The theme music could not be loaded.";
+    });
+    theme.addEventListener("playing", () => credit.hidden = false);
+    theme.addEventListener("pause", () => credit.hidden = true);
+    musicButton.addEventListener("click", async () => {
+      try {
+        await theme.play();
+        musicButton.disabled = true;
+        musicButton.textContent = "Playing...";
+        musicStatus.textContent = "Enjoy the music!";
+      } catch (error) {
+        musicStatus.textContent = "Music could not start. Please try again.";
+        console.error(error);
       }
+    });
 
-      :root {
-        color-scheme: light;
-        font-family: LSLStyle;
-        background: #4760FF;
-        color: #fff;
+    function weatherText(code) {
+      if (code === 0) return "Clear";
+      if (code <= 2) return "Partly cloudy";
+      if (code === 3) return "Overcast";
+      if (code === 45 || code === 48) return "Fog";
+      if (code >= 51 && code <= 57) return "Drizzle";
+      if (code >= 61 && code <= 67) return "Rain";
+      if (code >= 71 && code <= 77) return "Snow";
+      if (code >= 80 && code <= 82) return "Rain showers";
+      if (code >= 95) return "Thunderstorms";
+      return "Conditions unavailable";
+    }
+    const deg = value => Number.isFinite(value) ? `${Math.round(value)}°` : "--°";
+    async function get(path) {
+      const response = await fetch(`${api}${path}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      return response.json();
+    }
+    async function refresh() {
+      if (!api) {
+        document.querySelector("#ticker").textContent = "Set the Pi API URL in lsl-config.js to show live weather and alerts.";
+        return;
       }
-
-      * {
-        box-sizing: border-box;
+      const [weather, alerts] = await Promise.allSettled([get("/api/weather"), get("/api/alerts")]);
+      if (weather.status === "fulfilled") {
+        const result = weather.value;
+        const current = result.data.current;
+        const daily = result.data.daily;
+        document.querySelector("#temp").textContent = deg(current.temperature_2m);
+        document.querySelector("#summary").textContent = weatherText(current.weather_code);
+        document.querySelector("#feels").textContent = deg(current.apparent_temperature);
+        document.querySelector("#high").textContent = deg(daily.temperature_2m_max?.[0]);
+        document.querySelector("#low").textContent = deg(daily.temperature_2m_min?.[0]);
+        document.querySelector("#wind").textContent = `${Math.round(current.wind_speed_10m)} mph`;
+        const updated = document.querySelector("#weather-updated");
+        updated.textContent = result.stale ? "Cached data" : "Updated live";
+        updated.classList.toggle("error", Boolean(result.stale));
+      } else {
+        document.querySelector("#weather-updated").textContent = "Unavailable";
+        console.error(weather.reason);
       }
-
-      body {
-        min-height: 100vh;
-        min-height: 100svh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 2rem;
-        text-align: center;
-      }
-
-      main {
-        width: min(100%, 48rem);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(2.5rem, 8vw, 4.5rem);
-        font-weight: 400;
-      }
-
-      p {
-        margin: 0;
-        font-size: clamp(1.15rem, 3vw, 1.75rem);
-        line-height: 1.5;
-      }
-
-      button {
-        min-height: 3.25rem;
-        border: 0;
-        border-radius: 0.25rem;
-        padding: 0.8rem 1.4rem;
-        background: #fff;
-        color: #4760FF;
-        font: inherit;
-        font-size: 1.1rem;
-        cursor: pointer;
-      }
-
-      button:focus-visible {
-        outline: 3px solid #fff;
-        outline-offset: 4px;
-      }
-
-      button:disabled {
-        cursor: not-allowed;
-        opacity: 0.75;
-      }
-
-      #music-status {
-        min-height: 1.5em;
-        font-size: 1rem;
-      }
-
-      #music-credit a {
-        color: #fff;
-        text-decoration: underline;
-        text-decoration-thickness: 0.08em;
-        text-underline-offset: 0.15em;
-      }
-
-      #music-credit a:hover {
-        text-decoration-thickness: 0.14em;
-      }
-
-      #music-credit a:focus-visible {
-        outline: 3px solid #fff;
-        outline-offset: 4px;
-      }
-
-      .logo {
-        display: block;
-        width: min(235px, 70vw);
-        height: auto;
-        margin-top: 1.25rem;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>LSL is coming soon</h1>
-      <p>Lee’s Summit Local is getting ready to go live online.</p>
-      <button id="music-button" type="button" disabled>
-        Loading music...
-      </button>
-      <p id="music-status" role="status" aria-live="polite">
-        Loading music...
-      </p>
-      <p id="music-credit" hidden>
-        Theme by
-        <a href="https://scratch.mit.edu/users/ComposingBoy">ComposingBoy</a>
-      </p>
-      <p>or</p>
-      <button type="button" enabled>
-        <a href="/ccc">Become a CCC!</a>
-      </button>
-      <img class="logo" src="LSLLogo.png" alt="LSL">
-    </main>
-
-    <audio id="background-music" src="LSLTheme.mp3" preload="metadata"></audio>
-    <script>
-      const music = document.querySelector("#background-music");
-      const button = document.querySelector("#music-button");
-      const status = document.querySelector("#music-status");
-      const credit = document.querySelector("#music-credit");
-      music.loop = true;
-
-      music.addEventListener("loadedmetadata", () => {
-        if (Number.isFinite(music.duration) && music.duration > 0) {
-          button.disabled = false;
-          button.textContent = "Play some music?";
-          status.textContent = "";
+      if (alerts.status === "fulfilled") {
+        const result = alerts.value;
+        const list = result.alerts || [];
+        const label = document.querySelector("#ticker-label");
+        label.classList.toggle("alert", result.stale || list.length > 0);
+        if (list.length) {
+          label.textContent = result.stale ? "CACHED ALERT" : "WEATHER ALERT";
+          document.querySelector("#ticker").textContent =
+            `${list[0].event}: ${list[0].areaDesc}. See weather.gov for details.`;
         } else {
-          status.textContent = "You shouldn't be getting this message.";
+          label.textContent = result.stale ? "ALERT DATA STALE" : "LSL UPDATE";
+          document.querySelector("#ticker").textContent = result.stale
+            ? "Cached alert data may be out of date. Check weather.gov."
+            : "No active NWS alerts for Lee's Summit.";
         }
-      });
-
-      music.addEventListener("error", () => {
-        button.disabled = true;
-        button.textContent = "Music unavailable";
-        status.textContent = "You shouldn't be getting this message.";
-        credit.hidden = true;
-      });
-
-      music.addEventListener("playing", () => {
-        credit.hidden = false;
-      });
-
-      music.addEventListener("pause", () => {
-        credit.hidden = true;
-      });
-
-      music.addEventListener("waiting", () => {
-        credit.hidden = true;
-      });
-
-      music.addEventListener("ended", () => {
-        credit.hidden = true;
-      });
-
-      button.addEventListener("click", async () => {
-        if (!Number.isFinite(music.duration) || music.duration <= 0) return;
-
-        status.textContent = "Starting the music…";
-        try {
-          await music.play();
-          button.disabled = true;
-          button.textContent = "Playing...";
-          status.textContent = "Enjoy the music!";
-        } catch (error) {
-          button.disabled = false;
-          button.textContent = "Play background music";
-          status.textContent = "Music could not start. Please try again.";
-          credit.hidden = true;
-          console.error("Could not play LSL background music:", error);
-        }
-      });
-    </script>
-  </body>
+      } else {
+        document.querySelector("#ticker-label").textContent = "ALERT FEED";
+        document.querySelector("#ticker-label").classList.add("alert");
+        document.querySelector("#ticker").textContent = "Could not check official alerts. Visit weather.gov.";
+      }
+    }
+    refresh();
+    setInterval(refresh, 60000);
+  </script>
+</body>
 </html>
