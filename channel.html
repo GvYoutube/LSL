@@ -1,253 +1,1313 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4760FF">
-  <title>Watch | LSL</title>
-  <style>
-    @font-face {
-      font-family: LSL;
-      src: url("Monlam%20Uni%20Sans%20Serif.ttf") format("truetype");
-      font-display: swap;
-    }
-    :root {
-      font-family: LSL, Arial, sans-serif;
-      color: #252a31;
-      background: #f2f4f7;
-      --blue: #4760ff;
-      --muted: #626b76;
-      --line: #d7dce2;
-    }
-    * { box-sizing: border-box; }
-    body { min-width: 320px; margin: 0; padding-bottom: 4rem; }
-    header, .panel { background: white; border: 1px solid var(--line); }
-    header { border-width: 0 0 1px; }
-    .bar, main { width: min(100% - 2rem, 1500px); margin: auto; }
-    .bar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .brand { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
-    .brand img { width: 80px; }
-    .brand small { display: block; color: var(--muted); }
-    nav { display: flex; gap: 1rem; }
-    nav a { color: #2947d3; text-decoration: none; }
-    main { padding: 1.5rem 0 2rem; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(17rem, .8fr); gap: 1rem; align-items: start; }
-    .panel { box-shadow: 0 1px 3px #16223314; }
-    .player { position: relative; aspect-ratio: 16 / 9; background: #17191c; }
-    video { display: block; width: 100%; height: 100%; object-fit: contain; }
-    #message {
-      position: absolute; inset: 0; display: grid; place-items: center;
-      padding: 1.5rem; background: #000a; color: white;
-      text-align: center; font-size: clamp(1rem, 2.5vw, 1.5rem);
-    }
-    #message[hidden] { display: none; }
-    .program { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem; }
-    .program h1 { margin: 0; font-size: 1.4rem; font-weight: normal; }
-    .program p { margin: .35rem 0 0; color: var(--muted); }
-    #state { color: #287a3d; font-weight: bold; }
-    aside { display: grid; gap: 1rem; }
-    .info { padding: 1rem; }
-    .info h2 { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 1rem; font-size: .9rem; }
-    .info h2 small { color: var(--muted); font-weight: normal; }
-    .current { display: flex; align-items: center; gap: 1rem; }
-    #temp { font-size: 3rem; }
-    .muted, .stats { color: var(--muted); }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .78rem; }
-    .stats strong { display: block; color: #252a31; font-size: .95rem; font-weight: normal; }
-    .placeholder { min-height: 7rem; display: grid; place-items: center; padding: 1rem; border: 1px solid var(--line); background: #f8f9fa; color: var(--muted); text-align: center; }
-    .ticker { position: fixed; z-index: 2; inset: auto 0 0; display: flex; min-height: 3.2rem; background: #343a40; color: white; }
-    .ticker strong { display: grid; min-width: 7rem; place-items: center; padding: .6rem 1rem; background: var(--blue); font-size: .8rem; }
-    .ticker strong.alert { background: #b42318; }
-    #ticker { align-self: center; margin: 0; padding: .5rem .8rem; line-height: 1.4; }
-    .error { color: #b42318 !important; }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } aside { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 560px) {
-      .bar { align-items: flex-start; flex-direction: column; padding: .75rem 0; }
-      aside { grid-template-columns: 1fr; }
-      .program { flex-direction: column; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="bar">
-      <a class="brand" href="index.html">
-        <img src="LSLLogo.png" alt="LSL">
-        <span>Lee's Summit Local<small>Your community channel</small></span>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4760FF">
+    <title>Watch | LSL</title>
+    <style>
+      @font-face {
+        font-family: LSLStyle;
+        src: url("Monlam%20Uni%20Sans%20Serif.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      .channel-nav {
+        gap: 0.65rem;
+        font-size: 0.8rem;
+      }
+
+      .channel-nav a {
+        font-size: 0.78rem;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: LSLStyle, Arial, Helvetica, sans-serif;
+        background: #f2f4f7;
+        color: #252a31;
+        font-synthesis: none;
+        --blue: #4760ff;
+        --panel: #fff;
+        --muted: #626b76;
+        --line: #d7dce2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding-bottom: 4.5rem;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .topbar {
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 5rem;
+        height: 2.5rem;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 0.15rem;
+        background: #fff;
+      }
+
+      .brand-mark img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+        line-height: 1.2;
+      }
+
+      .brand-name small {
+        display: block;
+        margin-top: 0.2rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .channel-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .channel-nav a {
+        color: #2947d3;
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+
+      .channel-nav a:hover {
+        text-decoration: underline;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        color: var(--muted);
+      }
+
+      .live-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: #b42318;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .live-indicator::before {
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: #ef4444;
+        content: "";
+      }
+
+      #clock {
+        min-width: 8rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      main {
+        width: min(100%, 1500px);
+        margin: 0 auto;
+        padding: clamp(1rem, 3vw, 2rem);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 0.8fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .program-panel,
+      .info-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 0.2rem;
+        background: var(--panel);
+        box-shadow: 0 1px 3px rgb(22 34 51 / 8%);
+      }
+
+      .player-wrap {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: #17191c;
+      }
+
+      video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .stop-card {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #17191c;
+      }
+
+      .stop-card[hidden] {
+        display: none;
+      }
+
+      .player-message {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: rgb(0 0 0 / 65%);
+        color: #fff;
+        font-size: clamp(1rem, 2.5vw, 1.5rem);
+        line-height: 1.45;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .player-message[hidden] {
+        display: none;
+      }
+
+      .player-message.test-message {
+        padding: clamp(1.5rem, 8vw, 6rem);
+        background: #17191c;
+        font-size: clamp(1.5rem, 4vw, 3.5rem);
+        font-weight: 700;
+      }
+
+      .alert-overlay {
+        position: absolute;
+        z-index: 2;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        padding: clamp(0.9rem, 3vw, 1.8rem) clamp(1rem, 4vw, 2.8rem);
+        border-top: 0.45rem solid #f4c542;
+        background: linear-gradient(110deg, #a5161c 0%, #d32828 55%, #9f151b 100%);
+        color: #fff;
+        box-shadow: 0 -3px 14px rgb(0 0 0 / 35%);
+      }
+
+      .alert-overlay[hidden] {
+        display: none;
+      }
+
+      .alert-overlay strong {
+        color: #fff;
+        font-size: clamp(1.05rem, 2.8vw, 1.7rem);
+        letter-spacing: 0.05em;
+      }
+
+      .alert-overlay p {
+        margin: 0.25rem 0 0;
+        font-size: clamp(0.9rem, 2vw, 1.25rem);
+        line-height: 1.4;
+      }
+
+      .alert-overlay a {
+        display: inline-block;
+        margin-top: 0.4rem;
+        color: #fff;
+        font-weight: 700;
+      }
+
+      .alert-voice-button {
+        margin-top: 0.5rem;
+        border: 1px solid #b42318;
+        padding: 0.35rem 0.6rem;
+        background: #fff;
+        color: #b42318;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .program-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.1rem;
+      }
+
+      .program-meta h1 {
+        margin: 0;
+        font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+        font-weight: 400;
+      }
+
+      .program-meta p {
+        margin: 0.3rem 0 0;
+        color: var(--muted);
+      }
+
+      .program-state {
+        flex: 0 0 auto;
+        color: #287a3d;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .sidebar {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .info-card {
+        padding: 1rem 1.1rem;
+      }
+
+      .card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin: 0 0 0.9rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .card-heading small {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 400;
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      .weather-current {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      #weather-temp {
+        color: #252a31;
+        font-size: 3.2rem;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .weather-description {
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      #weather-summary {
+        color: #252a31;
+      }
+
+      .weather-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin-top: 1.2rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .weather-stats div {
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .weather-stats strong {
+        display: block;
+        margin-top: 0.25rem;
+        color: #252a31;
+        font-size: 1rem;
+        font-weight: 400;
+      }
+
+      .news-empty {
+        min-height: 7rem;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.15rem;
+        background: #f8f9fa;
+        color: var(--muted);
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .data-note {
+        margin: 0.8rem 0 0;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      #schedule-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      #schedule-list li {
+        padding: 0.55rem 0;
+        border-top: 1px solid var(--line);
+      }
+
+      #schedule-list li:first-child {
+        border-top: 0;
+      }
+
+      .news-list {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+
+      .news-list li {
+        padding: 0.35rem 0;
+        line-height: 1.4;
+      }
+
+      #schedule-list time {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .ticker {
+        position: fixed;
+        z-index: 5;
+        inset: auto 0 0;
+        min-height: 3.4rem;
+        display: flex;
+        align-items: stretch;
+        background: #343a40;
+        border-top: 1px solid #252a31;
+      }
+
+      .ticker-label {
+        flex: 0 0 auto;
+        display: grid;
+        min-width: 7rem;
+        place-items: center;
+        padding: 0.6rem 1rem;
+        background: var(--blue);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .ticker-label.alert {
+        background: #b91c1c;
+      }
+
+      .ticker-copy {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        padding: 0.6rem 1rem;
+        color: #fff;
+        line-height: 1.35;
+      }
+
+      .ticker-copy a {
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.16em;
+      }
+
+      .error {
+        color: #b42318 !important;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      @media (max-width: 820px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .topbar {
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.6rem 0.75rem;
+        }
+
+        .brand {
+          gap: 0.55rem;
+        }
+
+        .brand-mark {
+          width: 4rem;
+          height: 2.1rem;
+        }
+
+        .brand-name {
+          font-size: 0.92rem;
+          white-space: nowrap;
+        }
+
+        .brand-name small {
+          font-size: 0.68rem;
+        }
+
+        .topbar-right {
+          align-items: flex-end;
+          flex-direction: column;
+          gap: 0.2rem;
+          font-size: 0.75rem;
+        }
+
+        #clock {
+          min-width: 0;
+          font-size: 0.7rem;
+          white-space: nowrap;
+        }
+
+        .sidebar {
+          grid-template-columns: 1fr;
+        }
+
+        .program-meta {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .ticker-label {
+          min-width: 5.5rem;
+          padding-inline: 0.6rem;
+          font-size: 0.7rem;
+        }
+
+        .ticker-copy {
+          padding-inline: 0.7rem;
+          font-size: 0.82rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="LSL home">
+        <span class="brand-mark"><img src="LSLLogo.png" alt=""></span>
+        <span class="brand-name">
+          Lee's Summit Local
+          <small>Your community channel</small>
+        </span>
       </a>
-      <nav aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="/ccc">Become a CCC</a>
-      </nav>
-    </div>
-  </header>
+      <div class="topbar-right">
+        <span id="connection-status" class="live-indicator">CONNECTING</span>
+        <time id="clock"></time>
+        <nav class="channel-nav" aria-label="Channel navigation">
+          <a href="index.html">Home</a>
+          <a href="/ccc">Become a CCC</a>
+        </nav>
+      </div>
+    </header>
 
-  <main>
-    <div class="layout">
-      <section class="panel">
-        <div class="player">
-          <video id="video" playsinline preload="metadata" poster="ConnectFailed.png"></video>
-          <div id="message" role="status">Connecting to the LSL channel...</div>
-        </div>
-        <div class="program">
-          <div><h1 id="title">LSL Channel</h1><p id="creator">Waiting for schedule</p></div>
-          <span id="state">OFFLINE</span>
-        </div>
-      </section>
-
-      <aside aria-label="Local information">
-        <section class="panel info">
-          <h2>Lee's Summit Weather <small id="updated">Waiting for data</small></h2>
-          <div class="current"><span id="temp">--°</span><span class="muted"><span id="summary">Conditions loading</span><br>Feels like <span id="feels">--°</span></span></div>
-          <div class="stats">
-            <div>Today's high<strong id="high">--°</strong></div>
-            <div>Today's low<strong id="low">--°</strong></div>
-            <div>Wind<strong id="wind">-- mph</strong></div>
+    <main>
+      <div class="layout">
+        <section class="program-panel" aria-labelledby="program-title">
+          <div class="player-wrap">
+            <video
+              id="channel-video"
+              playsinline
+              preload="metadata"
+              poster="ConnectFailed.png"
+              aria-label="LSL channel program"
+            ></video>
+            <img id="stop-card" class="stop-card" alt="" hidden>
+            <div class="player-message" id="player-message" role="status" hidden>
+              Connecting to the LSL channel...
+            </div>
+            <section
+              class="alert-overlay"
+              id="alert-overlay"
+              role="alert"
+              aria-live="assertive"
+              hidden
+            >
+              <strong id="alert-title">WEATHER ALERT</strong>
+              <div id="alert-details"></div>
+              <button
+                class="alert-voice-button"
+                id="alert-voice-button"
+                type="button"
+                hidden
+              >Play spoken alert</button>
+            </section>
+          </div>
+          <div class="program-meta">
+            <div>
+              <h1 id="program-title">LSL Channel</h1>
+              <p id="program-creator">Waiting for the channel schedule</p>
+              <button id="show-voice-button" class="alert-voice-button" type="button" hidden>
+                Play program announcement
+              </button>
+            </div>
+            <span class="program-state" id="program-state">OFFLINE</span>
           </div>
         </section>
-        <section class="panel info">
-          <h2>Local Headlines <small>News desk</small></h2>
-          <div class="placeholder">Could not get headlines.</div>
-        </section>
-      </aside>
-    </div>
-  </main>
 
-  <footer class="ticker">
-    <strong id="ticker-label">LSL UPDATE</strong>
-    <p id="ticker" role="status" aria-live="polite">Live channel data is not connected.</p>
-  </footer>
+        <aside class="sidebar" aria-label="Local information">
+          <section class="info-card" aria-labelledby="weather-heading">
+            <h2 class="card-heading" id="weather-heading">
+              <span>Lee's Summit Weather</span>
+              <small id="weather-updated">Waiting for data</small>
+            </h2>
+            <div class="weather-current">
+              <span id="weather-temp" aria-label="Temperature">--°</span>
+              <span class="weather-description">
+                <span id="weather-summary">Live conditions loading</span><br>
+                Feels like <span id="weather-feels">--°</span>
+              </span>
+            </div>
+            <div class="weather-stats">
+              <div>Today's high<strong id="weather-high">--°</strong></div>
+              <div>Today's low<strong id="weather-low">--°</strong></div>
+              <div>Wind<strong id="weather-wind">-- mph</strong></div>
+            </div>
+          </section>
 
-  <script src="lsl-config.js"></script>
-  <script>
-    const api = (window.LSL_API_BASE_URL || "").replace(/\/+$/, "");
-    const video = document.querySelector("#video");
-    let mediaId = "";
+          <section class="info-card" aria-labelledby="news-heading">
+            <h2 class="card-heading" id="news-heading">
+              <span>Local Headlines</span>
+              <small>News desk</small>
+            </h2>
+            <div class="news-empty" id="news-content">
+              Local headlines will appear here when an LSL news source is connected.
+            </div>
+            <p class="data-note" id="news-note">Manually maintained by the LSL news desk.</p>
+          </section>
+          <section class="info-card" aria-labelledby="schedule-heading">
+            <h2 class="card-heading" id="schedule-heading">
+              <span>Coming Up</span>
+              <small id="schedule-timezone">Local time</small>
+            </h2>
+            <ul id="schedule-list">
+              <li>Checking the schedule...</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </main>
 
-    function weatherText(code) {
-      if (code === 0) return "Clear";
-      if (code <= 2) return "Partly cloudy";
-      if (code === 3) return "Overcast";
-      if (code === 45 || code === 48) return "Fog";
-      if (code >= 51 && code <= 57) return "Drizzle";
-      if (code >= 61 && code <= 67) return "Rain";
-      if (code >= 71 && code <= 77) return "Snow";
-      if (code >= 80 && code <= 82) return "Rain showers";
-      if (code >= 95) return "Thunderstorms";
-      return "Conditions unavailable";
-    }
-    const deg = value => Number.isFinite(value) ? `${Math.round(value)}°` : "--°";
-    async function get(path) {
-      const response = await fetch(`${api}${path}`, { cache: "no-store" });
-      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-      return response.json();
-    }
-    async function refresh() {
-      if (!api) {
-        document.querySelector("#message").textContent = "Could not reach API.";
-        document.querySelector("#ticker").textContent = "API error.";
-        return;
+    <footer class="ticker" aria-label="Alerts and channel updates">
+      <div class="ticker-label" id="ticker-label">LSL UPDATE</div>
+      <div class="ticker-copy" id="ticker-copy" role="status" aria-live="polite">
+        Channel data is not connected yet.
+      </div>
+    </footer>
+    <audio id="alert-audio" preload="none"></audio>
+    <audio id="show-audio" preload="none"></audio>
+
+    <script src="lsl-config.js"></script>
+    <script>
+      const API_BASE = (window.LSL_API_BASE_URL || "").replace(/\/+$/, "");
+      const SPOKEN_ALERTS_KEY = "lsl-spoken-alert-ids";
+      const STOP_CARDS = {
+        weather: ["WeatherStop.png", "Weather interruption"],
+        maintenance: ["Maintence.png", "Maintenance break"],
+        event: ["EventStop.png", "Local event interruption"],
+      };
+      const elements = {
+        clock: document.querySelector("#clock"),
+        connection: document.querySelector("#connection-status"),
+        video: document.querySelector("#channel-video"),
+        stopCard: document.querySelector("#stop-card"),
+        playerMessage: document.querySelector("#player-message"),
+        title: document.querySelector("#program-title"),
+        creator: document.querySelector("#program-creator"),
+        state: document.querySelector("#program-state"),
+        temperature: document.querySelector("#weather-temp"),
+        summary: document.querySelector("#weather-summary"),
+        feels: document.querySelector("#weather-feels"),
+        high: document.querySelector("#weather-high"),
+        low: document.querySelector("#weather-low"),
+        wind: document.querySelector("#weather-wind"),
+        weatherUpdated: document.querySelector("#weather-updated"),
+        tickerLabel: document.querySelector("#ticker-label"),
+        tickerCopy: document.querySelector("#ticker-copy"),
+        alertOverlay: document.querySelector("#alert-overlay"),
+        alertTitle: document.querySelector("#alert-title"),
+        alertDetails: document.querySelector("#alert-details"),
+        alertAudio: document.querySelector("#alert-audio"),
+        alertVoiceButton: document.querySelector("#alert-voice-button"),
+        showAudio: document.querySelector("#show-audio"),
+        showVoiceButton: document.querySelector("#show-voice-button"),
+        scheduleList: document.querySelector("#schedule-list"),
+        scheduleTimezone: document.querySelector("#schedule-timezone"),
+        newsContent: document.querySelector("#news-content"),
+        newsNote: document.querySelector("#news-note"),
+      };
+
+      let currentMediaId = "";
+      let stopWasActive = false;
+      let resumeAfterStop = false;
+      let programRefreshInFlight = false;
+      let activeStopId = "";
+      let spokenAlertIds;
+      try {
+        const savedIds = JSON.parse(sessionStorage.getItem(SPOKEN_ALERTS_KEY) || "[]");
+        spokenAlertIds = new Set(Array.isArray(savedIds) ? savedIds : []);
+      } catch (error) {
+        console.warn("Could not restore spoken alert history:", error);
+        spokenAlertIds = new Set();
+      }
+      let currentAlertAudioUrl = "";
+      let activeTestAlertId = "";
+      let pendingTestAlert = null;
+
+      function updateClock() {
+        elements.clock.dateTime = new Date().toISOString();
+        elements.clock.textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Chicago",
+          weekday: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }).format(new Date());
       }
 
-      const [program, weather, alerts] = await Promise.allSettled([
-        get("/api/now-playing"), get("/api/weather"), get("/api/alerts")
-      ]);
+      function setConnection(connected, message) {
+        elements.connection.textContent = connected ? "CHANNEL ONLINE" : "OFFLINE";
+        elements.connection.classList.toggle("error", !connected);
+        if (!connected) {
+          currentMediaId = "";
+          elements.video.controls = false;
+          elements.video.pause();
+          elements.video.removeAttribute("src");
+          elements.video.load();
+          elements.video.poster = "ConnectFailed.png";
+          elements.playerMessage.hidden = true;
+          elements.showAudio.pause();
+        } else if (message) {
+          elements.playerMessage.textContent = message;
+          elements.playerMessage.hidden = false;
+        }
+      }
 
-      if (program.status === "fulfilled") {
-        const result = program.value;
-        if (result.playing && result.program) {
-          const show = result.program;
-          document.querySelector("#title").textContent = show.title;
-          document.querySelector("#creator").textContent = `Created by ${show.creator}`;
-          document.querySelector("#state").textContent = "ON AIR";
-          document.querySelector("#message").hidden = false;
-          document.querySelector("#message").textContent = `Now airing: ${show.title}. Press play to join.`;
-          video.controls = true;
-          video.poster = "";
-          if (mediaId !== show.id) {
-            mediaId = show.id;
-            video.src = `${api}${show.url}`;
-            video.load();
-            video.addEventListener("loadedmetadata", () => {
-              if (Number.isFinite(result.elapsed_seconds) && result.elapsed_seconds < video.duration) {
-                video.currentTime = result.elapsed_seconds;
-              }
-            }, { once: true });
+      async function getJson(path) {
+        const response = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`${path} returned ${response.status}`);
+        return response.json();
+      }
+
+      function describeWeatherCode(code) {
+        if (code === 0) return "Clear";
+        if (code === 1) return "Mostly clear";
+        if (code === 2) return "Partly cloudy";
+        if (code === 3) return "Overcast";
+        if (code === 45 || code === 48) return "Fog";
+        if (code >= 51 && code <= 57) return "Drizzle";
+        if (code >= 61 && code <= 67) return "Rain";
+        if (code >= 71 && code <= 77) return "Snow";
+        if (code >= 80 && code <= 82) return "Rain showers";
+        if (code === 85 || code === 86) return "Snow showers";
+        if (code >= 95) return "Thunderstorms";
+        return "Conditions unavailable";
+      }
+
+      function fahrenheit(value) {
+        return Number.isFinite(value) ? `${Math.round(value)}°` : "--°";
+      }
+
+      function alertFreshness(result) {
+        if (!result.stale) return "";
+        const fetched = result.fetched_at
+          ? new Date(result.fetched_at).toLocaleTimeString("en-US", {
+              timeZone: "America/Chicago",
+              hour: "numeric",
+              minute: "2-digit",
+            })
+          : "an unknown time";
+        return ` Last successful update: ${fetched} Central.`;
+      }
+
+      function playAlertClip(url) {
+        return new Promise((resolve, reject) => {
+          const audio = elements.alertAudio;
+          const cleanup = () => {
+            audio.removeEventListener("ended", onEnded);
+            audio.removeEventListener("error", onError);
+          };
+          const onEnded = () => {
+            cleanup();
+            resolve();
+          };
+          const onError = () => {
+            cleanup();
+            reject(new Error(`Could not load alert audio: ${url}`));
+          };
+          audio.addEventListener("ended", onEnded, { once: true });
+          audio.addEventListener("error", onError, { once: true });
+          audio.src = `${API_BASE}${url}`;
+          audio.play().catch((error) => {
+            cleanup();
+            reject(error);
+          });
+        });
+      }
+
+      async function runTestAlertSequence(alert) {
+        pendingTestAlert = alert;
+        elements.alertVoiceButton.hidden = true;
+        elements.alertVoiceButton.disabled = true;
+        try {
+          if (!alert.playback_finished) {
+            await playAlertClip(alert.start_sound_url);
+            await playAlertClip(alert.announcement_url);
+            await playAlertClip(alert.end_sound_url);
+            alert.playback_finished = true;
           }
-        } else {
-          mediaId = "";
-          video.pause();
-          video.removeAttribute("src");
-          video.load();
-          video.controls = false;
-          video.poster = "";
-          document.querySelector("#title").textContent = "Nothing is scheduled right now";
-          document.querySelector("#creator").textContent = "Check back soon for community programming";
-          document.querySelector("#state").textContent = "OFF AIR";
-          document.querySelector("#message").hidden = false;
-          document.querySelector("#message").textContent = result.message || "No program is airing.";
+          const response = await fetch(
+            `${API_BASE}/api/test-alert/complete/${encodeURIComponent(alert.id)}`,
+            { method: "POST", cache: "no-store" }
+          );
+          if (!response.ok) {
+            throw new Error(`Could not clear the test alert: ${response.status}`);
+          }
+          pendingTestAlert = null;
+        } catch (error) {
+          console.error("Could not finish the LSL test alert sequence:", error);
+          elements.alertVoiceButton.textContent = alert.playback_finished
+            ? "Retry alert completion"
+            : "Play test alert";
+          elements.alertVoiceButton.hidden = false;
+        } finally {
+          elements.alertVoiceButton.disabled = false;
         }
-      } else {
-        video.pause();
-        video.removeAttribute("src");
-        video.load();
-        video.controls = false;
-        video.poster = "ConnectFailed.png";
-        document.querySelector("#message").hidden = true;
-        document.querySelector("#state").textContent = "OFFLINE";
-        console.error(program.reason);
       }
 
-      if (weather.status === "fulfilled") {
-        const result = weather.value;
-        const current = result.data.current;
-        const daily = result.data.daily;
-        document.querySelector("#temp").textContent = deg(current.temperature_2m);
-        document.querySelector("#summary").textContent = weatherText(current.weather_code);
-        document.querySelector("#feels").textContent = deg(current.apparent_temperature);
-        document.querySelector("#high").textContent = deg(daily.temperature_2m_max?.[0]);
-        document.querySelector("#low").textContent = deg(daily.temperature_2m_min?.[0]);
-        document.querySelector("#wind").textContent = `${Math.round(current.wind_speed_10m)} mph`;
-        const updated = document.querySelector("#updated");
-        updated.textContent = result.stale ? "Cached data" : "Updated live";
-        updated.classList.toggle("error", Boolean(result.stale));
-      } else {
-        document.querySelector("#updated").textContent = "Unavailable";
-        console.error(weather.reason);
+      async function loadWeather() {
+        const result = await getJson("/api/weather");
+        const current = result.data && result.data.current;
+        const today = result.data && result.data.daily;
+        if (!current) throw new Error("Weather response is missing current conditions");
+
+        elements.temperature.textContent = fahrenheit(current.temperature_2m);
+        elements.temperature.setAttribute(
+          "aria-label",
+          `Temperature ${fahrenheit(current.temperature_2m)} Fahrenheit`
+        );
+        elements.summary.textContent = describeWeatherCode(current.weather_code);
+        elements.feels.textContent = fahrenheit(current.apparent_temperature);
+        elements.high.textContent = fahrenheit(today?.temperature_2m_max?.[0]);
+        elements.low.textContent = fahrenheit(today?.temperature_2m_min?.[0]);
+        elements.wind.textContent = Number.isFinite(current.wind_speed_10m)
+          ? `${Math.round(current.wind_speed_10m)} mph`
+          : "-- mph";
+        elements.weatherUpdated.textContent = result.stale
+          ? "Cached data"
+          : "Updated live";
+        elements.weatherUpdated.classList.toggle("error", Boolean(result.stale));
       }
 
-      if (alerts.status === "fulfilled") {
-        const result = alerts.value;
-        const list = result.alerts || [];
-        const label = document.querySelector("#ticker-label");
-        label.classList.toggle("alert", result.stale || list.length > 0);
-        if (list.length) {
-          label.textContent = result.stale ? "CACHED ALERT" : "WEATHER ALERT";
-          document.querySelector("#ticker").textContent =
-            `${list[0].event}: ${list[0].areaDesc}. See weather.gov for details.`;
-        } else {
-          label.textContent = result.stale ? "ALERT DATA STALE" : "LSL UPDATE";
-          document.querySelector("#ticker").textContent = result.stale
-            ? "Cached alert data may be out of date. Check weather.gov."
+      async function loadAlerts() {
+        const result = await getJson("/api/alerts");
+        const alerts = Array.isArray(result.alerts) ? result.alerts : [];
+        const severityRank = {
+          Extreme: 0,
+          Severe: 1,
+          Moderate: 2,
+          Minor: 3,
+          Unknown: 4,
+        };
+        alerts.sort(
+          (a, b) => {
+            if (a.test_only) return -1;
+            if (b.test_only) return 1;
+            return (severityRank[a.severity] ?? 4) - (severityRank[b.severity] ?? 4);
+          }
+        );
+        if (!alerts.length) {
+          elements.alertOverlay.hidden = true;
+          elements.alertDetails.replaceChildren();
+          elements.alertVoiceButton.hidden = true;
+          elements.alertAudio.pause();
+          currentAlertAudioUrl = "";
+          activeTestAlertId = "";
+          pendingTestAlert = null;
+          elements.tickerLabel.textContent = result.stale ? "ALERT DATA STALE" : "LSL UPDATE";
+          elements.tickerLabel.classList.toggle("alert", Boolean(result.stale));
+          elements.tickerCopy.textContent = result.stale
+            ? `Cached NWS data shows no active alerts.${alertFreshness(result)} Check weather.gov for current information.`
             : "No active NWS alerts for Lee's Summit.";
+          return;
         }
-      } else {
-        document.querySelector("#ticker-label").textContent = "ALERT FEED";
-        document.querySelector("#ticker-label").classList.add("alert");
-        document.querySelector("#ticker").textContent = "Could not check official alerts. Visit weather.gov.";
-        console.error(alerts.reason);
+
+        const alert = alerts[0];
+        elements.showAudio.pause();
+        elements.showVoiceButton.hidden = true;
+        const alertId = alert.id || alert.event || alert.headline || "active-alert";
+        elements.alertOverlay.hidden = false;
+        elements.alertTitle.textContent = alert.test_only
+          ? "TEST ALERT - NOT REAL"
+          : `${result.stale ? "CACHED " : ""}${alert.severity || "WEATHER"} WEATHER ALERT`;
+        const description = document.createElement("p");
+        description.textContent =
+          alert.headline || alert.areaDesc || "See the National Weather Service for details.";
+        const detailNodes = [description];
+        if (alert.instruction) {
+          const instructions = document.createElement("p");
+          instructions.textContent = alert.instruction;
+          detailNodes.push(instructions);
+        }
+        if (alert.test_only) {
+          const testNote = document.createElement("strong");
+          testNote.textContent = "LOCAL SOFTWARE TEST - NO ACTION IS NEEDED";
+          detailNodes.push(testNote);
+        } else {
+          const source = document.createElement("a");
+          source.href = "https://www.weather.gov/";
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "National Weather Service";
+          detailNodes.push(source);
+        }
+        elements.alertDetails.replaceChildren(...detailNodes);
+
+        elements.tickerLabel.textContent = alert.test_only
+          ? "TEST ALERT"
+          : result.stale
+            ? "CACHED WEATHER ALERT"
+            : "WEATHER ALERT";
+        elements.tickerLabel.classList.add("alert");
+        const details = [
+          alert.event || "Official weather alert",
+          alert.areaDesc,
+          alert.headline,
+          result.stale ? alertFreshness(result).trim() : "",
+        ].filter(Boolean);
+        if (alert.test_only) {
+          elements.tickerCopy.textContent = `${details.join(": ")}. LOCAL TEST ONLY.`;
+        } else {
+          const link = document.createElement("a");
+          link.href = "https://www.weather.gov/";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "NWS details";
+          elements.tickerCopy.replaceChildren(
+            document.createTextNode(`${details.join(": ")} `),
+            link
+          );
+        }
+
+        if (alert.test_only) {
+          currentAlertAudioUrl = `${API_BASE}${alert.announcement_url}`;
+          if (activeTestAlertId !== alertId) {
+            activeTestAlertId = alertId;
+            pendingTestAlert = alert;
+            elements.alertVoiceButton.textContent = "Play test alert";
+            runTestAlertSequence(alert);
+          } else if (!pendingTestAlert || pendingTestAlert.id !== alertId) {
+            pendingTestAlert = alert;
+          }
+        } else if (!result.stale && alert.announcement_url && !spokenAlertIds.has(alertId)) {
+          spokenAlertIds.add(alertId);
+          if (spokenAlertIds.size > 20) {
+            spokenAlertIds.delete(spokenAlertIds.values().next().value);
+          }
+          try {
+            sessionStorage.setItem(
+              SPOKEN_ALERTS_KEY,
+              JSON.stringify([...spokenAlertIds])
+            );
+          } catch (error) {
+            console.warn("Could not save spoken alert history:", error);
+          }
+          currentAlertAudioUrl = `${API_BASE}${alert.announcement_url}`;
+          elements.alertAudio.src = currentAlertAudioUrl;
+          elements.alertAudio.play().then(() => {
+            elements.alertVoiceButton.hidden = true;
+          }).catch(() => {
+            elements.alertVoiceButton.hidden = false;
+          });
+        } else if (result.stale || !spokenAlertIds.has(alertId)) {
+          elements.alertVoiceButton.hidden = true;
+        }
       }
-    }
 
-    video.addEventListener("playing", () => document.querySelector("#message").hidden = true);
-    video.addEventListener("waiting", () => {
-      document.querySelector("#message").hidden = false;
-      document.querySelector("#message").textContent = "Buffering the current program...";
-    });
-    video.addEventListener("ended", () => { mediaId = ""; refresh(); });
+      async function loadSchedule() {
+        const result = await getJson("/api/schedule");
+        const programs = Array.isArray(result.programs) ? result.programs.slice(0, 5) : [];
+        elements.scheduleTimezone.textContent = result.timezone || "Local time";
+        elements.scheduleList.replaceChildren();
+        if (!programs.length) {
+          const empty = document.createElement("li");
+          empty.textContent =
+            result.schedule_warning || "No upcoming shows are scheduled.";
+          elements.scheduleList.append(empty);
+          return;
+        }
 
-    refresh();
-    setInterval(refresh, 30000);
-  </script>
-</body>
+        async function loadNews() {
+          const result = await getJson("/api/news");
+          const headlines = Array.isArray(result.headlines) ? result.headlines : [];
+          elements.newsContent.replaceChildren();
+          if (!headlines.length) {
+            elements.newsContent.classList.add("news-empty");
+            elements.newsContent.textContent = "No local headlines have been posted yet.";
+          } else {
+            elements.newsContent.classList.remove("news-empty");
+            const list = document.createElement("ul");
+            list.className = "news-list";
+            for (const headline of headlines) {
+              const item = document.createElement("li");
+              item.textContent = headline;
+              list.append(item);
+            }
+            elements.newsContent.append(list);
+          }
+          elements.newsNote.textContent =
+            `${result.source || "LSL news desk"} · Updated ${new Date(result.generated_at).toLocaleTimeString()}`;
+        }
+
+        for (const program of programs) {
+          const item = document.createElement("li");
+          const time = document.createElement("time");
+          time.dateTime = program.starts_at;
+          time.textContent = new Date(program.starts_at).toLocaleString("en-US", {
+            timeZone: result.timezone || "America/Chicago",
+            weekday: "short",
+            hour: "numeric",
+            minute: "2-digit",
+          });
+          const title = document.createElement("strong");
+          title.textContent = program.title;
+          item.append(time, title);
+          elements.scheduleList.append(item);
+        }
+      }
+
+      async function loadProgram() {
+        const result = await getJson("/api/now-playing");
+        if (result.paused) {
+          if (!stopWasActive) {
+            resumeAfterStop = Boolean(currentMediaId) && !elements.video.paused;
+          }
+          stopWasActive = true;
+          const stopId = `${result.stop_type}:${result.stop_started_at || ""}`;
+          if (result.stop_type === "ident") {
+            const identElapsed = Number(result.ident_elapsed_seconds) || 0;
+            elements.stopCard.hidden = true;
+            elements.title.textContent = "LSL Station Ident";
+            elements.creator.textContent = "Lee's Summit Local";
+            elements.state.textContent = "IDENT";
+            elements.playerMessage.classList.remove("test-message");
+            if (activeStopId !== stopId) {
+              elements.showAudio.pause();
+              elements.showVoiceButton.hidden = true;
+              activeStopId = stopId;
+              currentMediaId = "";
+              elements.video.controls = true;
+              elements.video.pause();
+              elements.video.removeAttribute("src");
+              elements.video.load();
+              currentMediaId = "lsl-ident";
+              elements.video.src = `${API_BASE}${result.ident_url}`;
+              elements.video.load();
+              elements.video.addEventListener(
+                "loadedmetadata",
+                () => {
+                  if (Number.isFinite(elements.video.duration) &&
+                      identElapsed < elements.video.duration) {
+                    elements.video.currentTime = identElapsed;
+                  }
+                  elements.video.play().catch((error) => {
+                    console.error("Could not autoplay LSL ident:", error);
+                    elements.playerMessage.textContent =
+                      "Station ident is ready. Press play to watch.";
+                    elements.playerMessage.hidden = false;
+                  });
+                },
+                { once: true }
+              );
+            }
+            return;
+          } else if (result.stop_type === "test") {
+            const newStop = activeStopId !== stopId;
+            activeStopId = stopId;
+            currentMediaId = "";
+            elements.video.controls = false;
+            elements.video.pause();
+            elements.video.removeAttribute("src");
+            elements.video.load();
+            elements.video.poster = "";
+            elements.stopCard.hidden = true;
+            elements.title.textContent = "System Test";
+            elements.playerMessage.textContent = result.display_message;
+            elements.playerMessage.classList.add("test-message");
+            elements.playerMessage.hidden = false;
+            if (newStop) {
+              elements.showAudio.pause();
+              elements.showVoiceButton.hidden = true;
+            }
+            if (newStop && result.display_audio_url) {
+              elements.showAudio.src = `${API_BASE}${result.display_audio_url}`;
+              elements.showAudio.play().catch(() => {
+                elements.showVoiceButton.textContent = "Play spoken system test";
+                elements.showVoiceButton.hidden = false;
+              });
+            }
+          } else {
+            if (activeStopId !== stopId) {
+              elements.showAudio.pause();
+              elements.showVoiceButton.hidden = true;
+            }
+            activeStopId = stopId;
+            currentMediaId = "";
+            elements.video.controls = false;
+            elements.video.pause();
+            elements.video.removeAttribute("src");
+            elements.video.load();
+            elements.video.poster = "";
+            const [image, title] = STOP_CARDS[result.stop_type] || STOP_CARDS.event;
+            elements.stopCard.src = image;
+            elements.stopCard.hidden = false;
+            elements.title.textContent = title;
+            elements.playerMessage.classList.remove("test-message");
+          }
+          elements.creator.textContent = "Broadcast paused. Run 'unstop' to resume.";
+          elements.state.textContent = "PAUSED";
+          if (result.stop_type !== "test") elements.playerMessage.hidden = true;
+          return;
+        }
+        const resumePlayback = stopWasActive && resumeAfterStop;
+        stopWasActive = false;
+        resumeAfterStop = false;
+        activeStopId = "";
+        elements.stopCard.hidden = true;
+        elements.playerMessage.classList.remove("test-message");
+        if (!result.playing || !result.program) {
+          currentMediaId = "";
+          elements.showVoiceButton.hidden = true;
+          elements.showAudio.pause();
+          elements.video.controls = false;
+          elements.video.poster = "";
+          elements.video.pause();
+          elements.video.removeAttribute("src");
+          elements.video.load();
+          elements.title.textContent = "Nothing is scheduled right now";
+          elements.creator.textContent = "Check back soon for community programming";
+          elements.state.textContent = "OFF AIR";
+          elements.playerMessage.textContent = result.message || "No program is airing.";
+          elements.playerMessage.hidden = false;
+          return;
+        }
+
+        const program = result.program;
+        elements.video.poster = "";
+        elements.video.controls = true;
+        elements.title.textContent = program.title;
+        elements.creator.textContent = `Created by ${program.creator}`;
+        elements.state.textContent = "ON AIR";
+        elements.playerMessage.textContent =
+          `Now airing: ${program.title}. Press play to join the channel.`;
+        elements.playerMessage.hidden = false;
+
+        if (program.id !== currentMediaId) {
+          currentMediaId = program.id;
+          elements.showVoiceButton.hidden = true;
+          if (program.announcement_url) {
+            elements.showAudio.src = `${API_BASE}${program.announcement_url}`;
+            elements.showAudio.play().catch(() => {
+              elements.showVoiceButton.hidden = false;
+            });
+          }
+          elements.video.src = `${API_BASE}${program.url}`;
+          elements.video.load();
+          elements.video.addEventListener(
+            "loadedmetadata",
+            () => {
+              const offset = Number(result.elapsed_seconds);
+              if (Number.isFinite(offset) && offset < elements.video.duration) {
+                elements.video.currentTime = offset;
+              }
+              if (resumePlayback) {
+                elements.video.play().catch((error) => {
+                  console.error("Could not resume the LSL channel:", error);
+                  elements.playerMessage.textContent =
+                    "The channel is ready. Press play to resume.";
+                  elements.playerMessage.hidden = false;
+                });
+              }
+            },
+            { once: true }
+          );
+        }
+      }
+
+      async function refresh() {
+        if (!API_BASE) {
+          setConnection(false, "Pi API URL needs to be configured.");
+          elements.tickerCopy.textContent =
+            "Set LSL_API_BASE_URL to the Pi's public Funnel URL to connect live data.";
+          return;
+        }
+
+        const [program, weather, schedule, news] = await Promise.allSettled([
+          loadProgram(),
+          loadWeather(),
+          loadSchedule(),
+          loadNews(),
+        ]);
+        setConnection(
+          program.status === "fulfilled",
+          program.status === "fulfilled"
+            ? ""
+            : "The LSL channel service is temporarily unavailable."
+        );
+        if (weather.status === "rejected") {
+          elements.weatherUpdated.textContent = "Unavailable";
+          elements.weatherUpdated.classList.add("error");
+        }
+        if (schedule.status === "rejected") {
+          elements.scheduleList.textContent = "Schedule unavailable.";
+        }
+        if (news.status === "rejected") {
+          elements.newsContent.textContent = "Headlines are unavailable.";
+          elements.newsNote.classList.add("error");
+        } else {
+          elements.newsNote.classList.remove("error");
+        }
+        for (const result of [program, weather, schedule, news]) {
+          if (result.status === "rejected") {
+            console.error("Could not refresh LSL channel data:", result.reason);
+          }
+        }
+      }
+
+      async function refreshAlerts() {
+        if (!API_BASE) return;
+        try {
+          await loadAlerts();
+        } catch (error) {
+          elements.alertOverlay.hidden = true;
+          elements.tickerLabel.textContent = "ALERT FEED";
+          elements.tickerLabel.classList.add("alert");
+          elements.tickerCopy.textContent =
+            "Official weather alerts could not be checked. Visit weather.gov for current alerts.";
+          console.error("Could not refresh LSL alerts:", error);
+        }
+      }
+
+      async function refreshProgram() {
+        if (!API_BASE || programRefreshInFlight) return;
+        programRefreshInFlight = true;
+        try {
+          await loadProgram();
+          setConnection(true, "");
+        } catch (error) {
+          setConnection(false, "The LSL channel service is temporarily unavailable.");
+          console.error("Could not refresh LSL program:", error);
+        } finally {
+          programRefreshInFlight = false;
+        }
+      }
+
+      elements.alertVoiceButton.addEventListener("click", () => {
+        if (pendingTestAlert) {
+          runTestAlertSequence(pendingTestAlert);
+          return;
+        }
+        if (!currentAlertAudioUrl) return;
+        elements.alertAudio.src = currentAlertAudioUrl;
+        elements.alertAudio.play().then(() => {
+          elements.alertVoiceButton.hidden = true;
+        }).catch((error) => {
+          console.error("Could not play Pi alert announcement:", error);
+        });
+      });
+
+      elements.showVoiceButton.addEventListener("click", () => {
+        elements.showAudio.play().then(() => {
+          elements.showVoiceButton.hidden = true;
+        }).catch((error) => {
+          console.error("Could not play Pi show announcement:", error);
+        });
+      });
+
+      elements.video.addEventListener("playing", () => {
+        elements.playerMessage.hidden = true;
+      });
+      elements.video.addEventListener("waiting", () => {
+        elements.playerMessage.textContent = "Buffering the current program...";
+        elements.playerMessage.hidden = false;
+      });
+      elements.video.addEventListener("error", () => {
+        elements.playerMessage.textContent =
+          "The current program could not be played. Try refreshing the page.";
+        elements.playerMessage.hidden = false;
+      });
+      elements.video.addEventListener("ended", () => {
+        currentMediaId = "";
+        refresh();
+      });
+
+      updateClock();
+      window.setInterval(updateClock, 15000);
+      refresh();
+      refreshProgram();
+      refreshAlerts();
+      window.setInterval(refresh, 30000);
+      window.setInterval(refreshProgram, 2000);
+      window.setInterval(refreshAlerts, 5000);
+    </script>
+  </body>
 </html>
