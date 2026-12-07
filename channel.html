@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4760FF">
-    <title>Watch | LSL</title>
+    <title>LSL Channel | Lee's Summit Local</title>
     <style>
       @font-face {
         font-family: LSLStyle;
@@ -697,8 +697,6 @@
       };
 
       let currentMediaId = "";
-      let stopWasActive = false;
-      let resumeAfterStop = false;
       let programRefreshInFlight = false;
       let activeStopId = "";
       let spokenAlertIds;
@@ -996,28 +994,6 @@
           return;
         }
 
-        async function loadNews() {
-          const result = await getJson("/api/news");
-          const headlines = Array.isArray(result.headlines) ? result.headlines : [];
-          elements.newsContent.replaceChildren();
-          if (!headlines.length) {
-            elements.newsContent.classList.add("news-empty");
-            elements.newsContent.textContent = "No local headlines have been posted yet.";
-          } else {
-            elements.newsContent.classList.remove("news-empty");
-            const list = document.createElement("ul");
-            list.className = "news-list";
-            for (const headline of headlines) {
-              const item = document.createElement("li");
-              item.textContent = headline;
-              list.append(item);
-            }
-            elements.newsContent.append(list);
-          }
-          elements.newsNote.textContent =
-            `${result.source || "LSL news desk"} · Updated ${new Date(result.generated_at).toLocaleTimeString()}`;
-        }
-
         for (const program of programs) {
           const item = document.createElement("li");
           const time = document.createElement("time");
@@ -1035,13 +1011,31 @@
         }
       }
 
+      async function loadNews() {
+        const result = await getJson("/api/news");
+        const headlines = Array.isArray(result.headlines) ? result.headlines : [];
+        elements.newsContent.replaceChildren();
+        if (!headlines.length) {
+          elements.newsContent.classList.add("news-empty");
+          elements.newsContent.textContent = "No local headlines have been posted yet.";
+        } else {
+          elements.newsContent.classList.remove("news-empty");
+          const list = document.createElement("ul");
+          list.className = "news-list";
+          for (const headline of headlines) {
+            const item = document.createElement("li");
+            item.textContent = headline;
+            list.append(item);
+          }
+          elements.newsContent.append(list);
+        }
+        elements.newsNote.textContent =
+          `${result.source || "LSL news desk"} · Updated ${new Date(result.generated_at).toLocaleTimeString()}`;
+      }
+
       async function loadProgram() {
         const result = await getJson("/api/now-playing");
         if (result.paused) {
-          if (!stopWasActive) {
-            resumeAfterStop = Boolean(currentMediaId) && !elements.video.paused;
-          }
-          stopWasActive = true;
           const stopId = `${result.stop_type}:${result.stop_started_at || ""}`;
           if (result.stop_type === "ident") {
             const identElapsed = Number(result.ident_elapsed_seconds) || 0;
@@ -1055,7 +1049,7 @@
               elements.showVoiceButton.hidden = true;
               activeStopId = stopId;
               currentMediaId = "";
-              elements.video.controls = true;
+              elements.video.controls = false;
               elements.video.pause();
               elements.video.removeAttribute("src");
               elements.video.load();
@@ -1072,7 +1066,7 @@
                   elements.video.play().catch((error) => {
                     console.error("Could not autoplay LSL ident:", error);
                     elements.playerMessage.textContent =
-                      "Station ident is ready. Press play to watch.";
+                      "Station ident is live. Click the video to start playback.";
                     elements.playerMessage.hidden = false;
                   });
                 },
@@ -1128,9 +1122,6 @@
           if (result.stop_type !== "test") elements.playerMessage.hidden = true;
           return;
         }
-        const resumePlayback = stopWasActive && resumeAfterStop;
-        stopWasActive = false;
-        resumeAfterStop = false;
         activeStopId = "";
         elements.stopCard.hidden = true;
         elements.playerMessage.classList.remove("test-message");
@@ -1153,12 +1144,12 @@
 
         const program = result.program;
         elements.video.poster = "";
-        elements.video.controls = true;
+        elements.video.controls = false;
         elements.title.textContent = program.title;
         elements.creator.textContent = `Created by ${program.creator}`;
         elements.state.textContent = "ON AIR";
         elements.playerMessage.textContent =
-          `Now airing: ${program.title}. Press play to join the channel.`;
+          `Now airing: ${program.title}. Click the video if playback does not start.`;
         elements.playerMessage.hidden = false;
 
         if (program.id !== currentMediaId) {
@@ -1179,14 +1170,12 @@
               if (Number.isFinite(offset) && offset < elements.video.duration) {
                 elements.video.currentTime = offset;
               }
-              if (resumePlayback) {
-                elements.video.play().catch((error) => {
-                  console.error("Could not resume the LSL channel:", error);
-                  elements.playerMessage.textContent =
-                    "The channel is ready. Press play to resume.";
-                  elements.playerMessage.hidden = false;
-                });
-              }
+              elements.video.play().catch((error) => {
+                console.error("Could not autoplay the LSL channel:", error);
+                elements.playerMessage.textContent =
+                  "The channel is live. Click the video to start playback.";
+                elements.playerMessage.hidden = false;
+              });
             },
             { once: true }
           );
@@ -1271,7 +1260,7 @@
         elements.alertAudio.play().then(() => {
           elements.alertVoiceButton.hidden = true;
         }).catch((error) => {
-          console.error("Could not play Pi alert announcement:", error);
+          console.error("Could not play alet:", error);
         });
       });
 
@@ -1279,7 +1268,14 @@
         elements.showAudio.play().then(() => {
           elements.showVoiceButton.hidden = true;
         }).catch((error) => {
-          console.error("Could not play Pi show announcement:", error);
+          console.error("Could not play show announcement:", error);
+        });
+      });
+
+      elements.video.addEventListener("click", () => {
+        if (!elements.video.paused) return;
+        elements.video.play().catch((error) => {
+          console.error("Could not start LSL channel playback:", error);
         });
       });
 
@@ -1287,7 +1283,7 @@
         elements.playerMessage.hidden = true;
       });
       elements.video.addEventListener("waiting", () => {
-        elements.playerMessage.textContent = "Buffering the current program...";
+        elements.playerMessage.textContent = "Buffering...";
         elements.playerMessage.hidden = false;
       });
       elements.video.addEventListener("error", () => {
