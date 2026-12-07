@@ -12,7 +12,7 @@
         font-weight: normal;
         font-style: normal;
       }
-        
+
       :root {
         color-scheme: light;
         font-family: LSLStyle;
@@ -81,6 +81,22 @@
         font-size: 1rem;
       }
 
+      #music-credit a {
+        color: #fff;
+        text-decoration: underline;
+        text-decoration-thickness: 0.08em;
+        text-underline-offset: 0.15em;
+      }
+
+      #music-credit a:hover {
+        text-decoration-thickness: 0.14em;
+      }
+
+      #music-credit a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+
       .logo {
         display: block;
         width: min(235px, 70vw);
@@ -99,18 +115,23 @@
       <p id="music-status" role="status" aria-live="polite">
         Loading music...
       </p>
+      <p id="music-credit" hidden>
+        Theme by
+        <a href="https://scratch.mit.edu/users/ComposingBoy">ComposingBoy</a>
+      </p>
       <p>or</p>
-       <button type="button" enabled>
+      <button type="button" enabled>
         <a href="/ccc">Become a CCC!</a>
       </button>
       <img class="logo" src="LSLLogo.png" alt="LSL">
     </main>
 
-    <audio id="background-music" src="LSLbackgroundmus.mp3" preload="metadata"></audio>
+    <audio id="background-music" src="LSLTheme.mp3" preload="metadata"></audio>
     <script>
       const music = document.querySelector("#background-music");
       const button = document.querySelector("#music-button");
       const status = document.querySelector("#music-status");
+      const credit = document.querySelector("#music-credit");
       music.loop = true;
 
       music.addEventListener("loadedmetadata", () => {
@@ -119,20 +140,36 @@
           button.textContent = "Play some music?";
           status.textContent = "";
         } else {
-          status.textContent = "Music has been removed due to copyright. Don't fret; the official LSL theme will replace it!";
+          status.textContent = "You shouldn't be getting this message.";
         }
       });
 
       music.addEventListener("error", () => {
         button.disabled = true;
         button.textContent = "Music unavailable";
-        status.textContent = "Music has been removed due to copyright. Don't fret; the official LSL theme will replace it!";
+        status.textContent = "You shouldn't be getting this message.";
+        credit.hidden = true;
+      });
+
+      music.addEventListener("playing", () => {
+        credit.hidden = false;
+      });
+
+      music.addEventListener("pause", () => {
+        credit.hidden = true;
+      });
+
+      music.addEventListener("waiting", () => {
+        credit.hidden = true;
+      });
+
+      music.addEventListener("ended", () => {
+        credit.hidden = true;
       });
 
       button.addEventListener("click", async () => {
         if (!Number.isFinite(music.duration) || music.duration <= 0) return;
 
-        music.currentTime = Math.random() * music.duration;
         status.textContent = "Starting the music…";
         try {
           await music.play();
@@ -143,6 +180,7 @@
           button.disabled = false;
           button.textContent = "Play background music";
           status.textContent = "Music could not start. Please try again.";
+          credit.hidden = true;
           console.error("Could not play LSL background music:", error);
         }
       });
