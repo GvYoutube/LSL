@@ -657,8 +657,10 @@
     <audio id="show-audio" preload="none"></audio>
 
     <script src="lsl-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
     <script>
       const API_BASE = (window.LSL_API_BASE_URL || "").replace(/\/+$/, "");
+      const GRAPHICS_MEDIA_ID = "lsl-live-graphics";
       const SPOKEN_ALERTS_KEY = "lsl-spoken-alert-ids";
       const STOP_CARDS = {
         weather: ["WeatherStop.png", "Weather interruption"],
@@ -697,6 +699,7 @@
       };
 
       let currentMediaId = "";
+      let graphicsHls = null;
       let programRefreshInFlight = false;
       let activeStopId = "";
       let spokenAlertIds;
@@ -722,15 +725,73 @@
         }).format(new Date());
       }
 
+      function destroyGraphicsHls() {
+        if (!graphicsHls) return;
+        graphicsHls.destroy();
+        graphicsHls = null;
+      }
+
+      function clearVideoSource() {
+        destroyGraphicsHls();
+        elements.video.pause();
+        elements.video.removeAttribute("src");
+        elements.video.load();
+      }
+
+      function startGraphicsFeed() {
+        if (currentMediaId === GRAPHICS_MEDIA_ID) return;
+
+        clearVideoSource();
+        currentMediaId = GRAPHICS_MEDIA_ID;
+        elements.video.controls = false;
+        elements.video.poster = "";
+        elements.title.textContent = "LSL News and Weather";
+        elements.creator.textContent = "Live headlines, weather and alerts";
+        elements.state.textContent = "ON AIR";
+        elements.alertOverlay.hidden = true;
+        elements.playerMessage.textContent = "Connecting to LSL news and weather...";
+        elements.playerMessage.hidden = false;
+
+        // we add the news/weather feed as a source since oddly the backend doesnt push.
+        const source = `${API_BASE}/live/graphics.m3u8`;
+        const showPlaybackError = (error) => {
+          console.error("Could not play LSL news and weather:", error);
+          elements.playerMessage.textContent =
+            "The LSL news and weather feed is temporarily unavailable.";
+          elements.playerMessage.hidden = false;
+        };
+        const play = () => {
+          elements.video.play().catch(showPlaybackError);
+        };
+
+        if (window.Hls && window.Hls.isSupported()) {
+          graphicsHls = new window.Hls();
+          graphicsHls.on(window.Hls.Events.MEDIA_ATTACHED, () => {
+            graphicsHls.loadSource(source);
+          });
+          graphicsHls.on(window.Hls.Events.MANIFEST_PARSED, play);
+          graphicsHls.on(window.Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) showPlaybackError(data);
+          });
+          graphicsHls.attachMedia(elements.video);
+        } else if (
+          elements.video.canPlayType("application/vnd.apple.mpegurl")
+        ) {
+          elements.video.src = source;
+          elements.video.load();
+          play();
+        } else {
+          showPlaybackError(new Error("This browser does not support HLS playback."));
+        }
+      }
+
       function setConnection(connected, message) {
         elements.connection.textContent = connected ? "CHANNEL ONLINE" : "OFFLINE";
         elements.connection.classList.toggle("error", !connected);
         if (!connected) {
           currentMediaId = "";
           elements.video.controls = false;
-          elements.video.pause();
-          elements.video.removeAttribute("src");
-          elements.video.load();
+          clearVideoSource();
           elements.video.poster = "ConnectFailed.png";
           elements.playerMessage.hidden = true;
           elements.showAudio.pause();
@@ -893,7 +954,7 @@
         elements.showAudio.pause();
         elements.showVoiceButton.hidden = true;
         const alertId = alert.id || alert.event || alert.headline || "active-alert";
-        elements.alertOverlay.hidden = false;
+        elements.alertOverlay.hidden = currentMediaId === GRAPHICS_MEDIA_ID;
         elements.alertTitle.textContent = alert.test_only
           ? "TEST ALERT - NOT REAL"
           : `${result.stale ? "CACHED " : ""}${alert.severity || "WEATHER"} WEATHER ALERT`;
@@ -1036,6 +1097,7 @@
       async function loadProgram() {
         const result = await getJson("/api/now-playing");
         if (result.paused) {
+          destroyGraphicsHls();
           const stopId = `${result.stop_type}:${result.stop_started_at || ""}`;
           if (result.stop_type === "ident") {
             const identElapsed = Number(result.ident_elapsed_seconds) || 0;
@@ -1126,23 +1188,18 @@
         elements.stopCard.hidden = true;
         elements.playerMessage.classList.remove("test-message");
         if (!result.playing || !result.program) {
-          currentMediaId = "";
           elements.showVoiceButton.hidden = true;
           elements.showAudio.pause();
-          elements.video.controls = false;
-          elements.video.poster = "";
-          elements.video.pause();
-          elements.video.removeAttribute("src");
-          elements.video.load();
-          elements.title.textContent = "Nothing is scheduled right now";
-          elements.creator.textContent = "Check back soon for community programming";
-          elements.state.textContent = "OFF AIR";
-          elements.playerMessage.textContent = result.message || "No program is airing.";
-          elements.playerMessage.hidden = false;
+          startGraphicsFeed();
           return;
         }
 
         const program = result.program;
+        if (currentMediaId === GRAPHICS_MEDIA_ID) {
+          destroyGraphicsHls();
+          elements.alertOverlay.hidden =
+            elements.alertDetails.childElementCount === 0;
+        }
         elements.video.poster = "";
         elements.video.controls = false;
         elements.title.textContent = program.title;
