@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4760FF">
+    <title>Apply to be a Community Creator | LSL</title>
+    <style>
+      @font-face {
+        font-family: LSLStyle;
+        src: url("Monlam%20Uni%20Sans%20Serif.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: LSLStyle, Arial, Helvetica, sans-serif;
+        background: #4760FF;
+        color: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 2rem 1rem;
+      }
+
+      main {
+        width: min(100%, 42rem);
+        margin: 0 auto;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: #fff;
+      }
+
+      .application {
+        padding: clamp(1.25rem, 5vw, 2.5rem);
+        border-radius: 0.35rem;
+        background: #fff;
+        color: #20243a;
+      }
+
+      .logo {
+        display: block;
+        width: 130px;
+        height: auto;
+        margin: 0 auto 1.5rem;
+      }
+
+      h1 {
+        margin: 0 0 0.75rem;
+        color: #4760FF;
+        font-size: clamp(1.8rem, 6vw, 2.5rem);
+        font-weight: 400;
+        text-align: center;
+      }
+
+      .intro {
+        margin: 0 0 1.5rem;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      label,
+      legend {
+        font-weight: 700;
+      }
+
+      .field {
+        margin: 1rem 0;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 0.4rem;
+        border: 1px solid #9aa0b4;
+        border-radius: 0.2rem;
+        padding: 0.7rem;
+        color: #20243a;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 8rem;
+        resize: vertical;
+      }
+
+      fieldset {
+        margin: 1.5rem 0;
+        border: 1px solid #c7cada;
+        border-radius: 0.25rem;
+        padding: 1rem;
+      }
+
+      legend {
+        padding: 0 0.35rem;
+      }
+
+      .terms {
+        margin: 0.25rem 0 0;
+        padding-left: 1.4rem;
+        line-height: 1.55;
+      }
+
+      .terms li + li {
+        margin-top: 0.6rem;
+      }
+
+      .agreement {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        margin-top: 1rem;
+        line-height: 1.45;
+      }
+
+      .agreement input {
+        flex: 0 0 auto;
+        width: 1.15rem;
+        height: 1.15rem;
+        margin: 0.1rem 0 0;
+        accent-color: #4760FF;
+      }
+
+      button {
+        width: 100%;
+        min-height: 3rem;
+        border: 0;
+        border-radius: 0.25rem;
+        padding: 0.75rem 1rem;
+        background: #4760FF;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #20243a;
+        outline-offset: 3px;
+      }
+
+      .form-note {
+        margin: 1rem 0 0;
+        color: #51566a;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back-link" href="index.html">Back to LSL</a>
+      <section class="application" aria-labelledby="page-title">
+        <img class="logo" src="LSLLogo.png" alt="LSL">
+        <h1 id="page-title">Apply to be a Community Creator</h1>
+        <p class="intro">
+          Share your idea for something you would like to create for Lee's Summit Local.
+        </p>
+
+        <form action="https://formspree.io/f/xwlbkzva" method="POST">
+          <input
+            type="hidden"
+            name="_subject"
+            value="LSL Community Creator Application"
+          >
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="inmnd">What would you like to make for LSL?</label>
+            <textarea id="inmnd" name="inmnd" required></textarea>
+          </div>
+
+          <fieldset>
+            <legend>Community Creator Agreement</legend>
+            <ul class="terms">
+              <li>Rights to your content will be split between LSL and you.</li>
+              <li>LSL may remove your CCC privileges at any time.</li>
+              <li>LSL may remove your content from airing.</li>
+              <li>
+                You may request to leave at any time, but your content will air
+                no matter what if it is scheduled to air.
+              </li>
+              <li>
+                You may not sue or take any action against LSL over issues you
+                may have with this agreement or your rights under this agreement.
+              </li>
+            </ul>
+            <label class="agreement" for="agreement">
+              <input
+                id="agreement"
+                name="agreement"
+                type="checkbox"
+                value="I agree"
+                required
+              >
+              <span>I agree to the Community Creator Agreement above.</span>
+            </label>
+          </fieldset>
+
+          <button type="submit">Submit application</button>
+          <p class="form-note">
+            Your application will be sent securely through Formspree, a third party service, who does not sell, auction, or do anything with your submitted data.
+          </p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
