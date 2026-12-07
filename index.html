@@ -119,14 +119,14 @@
           button.textContent = "Play some music?";
           status.textContent = "";
         } else {
-          status.textContent = "The music failed to play.";
+          status.textContent = "Music has been removed due to copyright. Don't fret; the official LSL theme will replace it!";
         }
       });
 
       music.addEventListener("error", () => {
         button.disabled = true;
         button.textContent = "Music unavailable";
-        status.textContent = "We couldn't load the music file :(";
+        status.textContent = "Music has been removed due to copyright. Don't fret; the official LSL theme will replace it!";
       });
 
       button.addEventListener("click", async () => {
