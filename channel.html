@@ -666,6 +666,7 @@
         weather: ["WeatherStop.png", "Weather interruption"],
         maintenance: ["Maintence.png", "Maintenance break"],
         event: ["EventStop.png", "Local event interruption"],
+        update: ["Update.png", "Channel update"],
       };
       const elements = {
         clock: document.querySelector("#clock"),
@@ -702,6 +703,7 @@
       let graphicsHls = null;
       let programRefreshInFlight = false;
       let activeStopId = "";
+      let updateImageFailed = false;
       let spokenAlertIds;
       try {
         const savedIds = JSON.parse(sessionStorage.getItem(SPOKEN_ALERTS_KEY) || "[]");
@@ -1162,7 +1164,8 @@
               });
             }
           } else {
-            if (activeStopId !== stopId) {
+            const newStop = activeStopId !== stopId;
+            if (newStop) {
               elements.showAudio.pause();
               elements.showVoiceButton.hidden = true;
             }
@@ -1174,14 +1177,34 @@
             elements.video.load();
             elements.video.poster = "";
             const [image, title] = STOP_CARDS[result.stop_type] || STOP_CARDS.event;
-            elements.stopCard.src = image;
-            elements.stopCard.hidden = false;
+            if (result.stop_type === "update") {
+              if (newStop) {
+                updateImageFailed = false;
+                elements.stopCard.onerror = () => {
+                  if (activeStopId !== stopId) return;
+                  updateImageFailed = true;
+                  elements.stopCard.hidden = true;
+                  elements.playerMessage.textContent =
+                    "LSL is updating. Programming will resume shortly.";
+                  elements.playerMessage.hidden = false;
+                };
+                elements.stopCard.src = image;
+              }
+              elements.stopCard.hidden = updateImageFailed;
+            } else {
+              elements.stopCard.onerror = null;
+              elements.stopCard.src = image;
+              elements.stopCard.hidden = false;
+            }
             elements.title.textContent = title;
             elements.playerMessage.classList.remove("test-message");
           }
           elements.creator.textContent = "Broadcast paused. Run 'unstop' to resume.";
           elements.state.textContent = "PAUSED";
-          if (result.stop_type !== "test") elements.playerMessage.hidden = true;
+          if (result.stop_type !== "test") {
+            elements.playerMessage.hidden =
+              !(result.stop_type === "update" && updateImageFailed);
+          }
           return;
         }
         activeStopId = "";
@@ -1317,7 +1340,7 @@
         elements.alertAudio.play().then(() => {
           elements.alertVoiceButton.hidden = true;
         }).catch((error) => {
-          console.error("Could not play alet:", error);
+          console.error("Could not play alret:", error);
         });
       });
 
