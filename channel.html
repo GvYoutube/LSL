@@ -230,7 +230,33 @@
         box-shadow: 0 -3px 14px rgb(0 0 0 / 35%);
       }
 
-      .alert-overlay[hidden] {
+      .custom-alert-overlay {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  max-height: 15%;
+  overflow-y: auto;
+  padding: 0.4rem 1rem;
+  border-bottom: 0.25rem solid #8bd3ff;
+  background: linear-gradient(110deg, #064c86, #0879c9);
+  color: #fff;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 35%);
+}
+.custom-alert-overlay[hidden] {
+  display: none;
+}
+.custom-alert-overlay strong {
+  display: block;
+  color: #fff;
+}
+.custom-alert-overlay p {
+  margin: 0.2rem 0 0;
+  white-space: pre-wrap;
+}
+.alert-overlay[hidden] {
         display: none;
       }
 
@@ -564,6 +590,16 @@
       <div class="layout">
         <section class="program-panel" aria-labelledby="program-title">
           <div class="player-wrap">
+            <section
+              class="custom-alert-overlay"
+              id="custom-alert-overlay"
+              role="alert"
+              aria-live="assertive"
+              hidden
+            >
+              <strong id="custom-alert-title"></strong>
+              <p id="custom-alert-message"></p>
+            </section>
             <video
               id="channel-video"
               playsinline
@@ -714,6 +750,79 @@
       }
       let currentAlertAudioUrl = "";
       let activeTestAlertId = "";
+
+      const customOverlay = document.querySelector("#custom-alert-overlay");
+      const customTitle = document.querySelector("#custom-alert-title");
+      const customMessage = document.querySelector("#custom-alert-message");
+      const CUSTOM_ALERTS_KEY = "lsl-custom-alert-sounds";
+
+      let customAlert = null;
+      let customExpiryTimer = null;
+      let customSoundTimer = null;
+      let customAudio = null;
+      let customSoundIds;
+
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(CUSTOM_ALERTS_KEY) || "[]");
+        customSoundIds = new Set(Array.isArray(saved) ? saved : []);
+      } catch (error) {
+        customSoundIds = new Set();
+      }
+
+      function hideCustomAlert() {
+        customAlert = null;
+        customOverlay.hidden = true;
+        window.clearTimeout(customExpiryTimer);
+        window.clearTimeout(customSoundTimer);
+        customExpiryTimer = null;
+        customSoundTimer = null;
+        if (customAudio) {
+          customAudio.pause();
+          customAudio = null;
+        }
+      }
+
+      function attemptCustomAlertSound() {
+        customSoundTimer = null;
+        if (!customAlert || Date.parse(customAlert.expires) <= Date.now()) {
+          hideCustomAlert();
+          return;
+        }
+        if (customSoundIds.has(customAlert.id)) return;
+        if (!elements.alertAudio.paused || pendingTestAlert) {
+          customSoundTimer = window.setTimeout(attemptCustomAlertSound, 500);
+          return;
+        }
+        customSoundIds.add(customAlert.id);
+        try {
+          sessionStorage.setItem(CUSTOM_ALERTS_KEY, JSON.stringify([...customSoundIds]));
+        } catch (error) {}
+        customAudio = new Audio(new URL("InfoAlert.wav", document.baseURI).href);
+        customAudio.play().catch((error) => {
+          console.warn("Could not play the custom alert sound:", error);
+        });
+      }
+
+      function showCustomAlert(alert) {
+        const expires = alert && Date.parse(alert.expires);
+        if (!alert || !alert.id || !Number.isFinite(expires) || expires <= Date.now()) {
+          hideCustomAlert();
+          return;
+        }
+        if (!customAlert || customAlert.id !== alert.id) {
+          hideCustomAlert();
+          customAlert = alert;
+          customTitle.textContent = alert.title || "LSL CUSTOM ALERT";
+          customMessage.textContent = alert.message || "";
+          customOverlay.hidden = false;
+          if (!customSoundIds.has(alert.id)) {
+            customSoundTimer = window.setTimeout(attemptCustomAlertSound, 0);
+          }
+        }
+        window.clearTimeout(customExpiryTimer);
+        customExpiryTimer = window.setTimeout(hideCustomAlert, expires - Date.now());
+      }
+
       let pendingTestAlert = null;
 
       function updateClock() {
@@ -921,7 +1030,9 @@
 
       async function loadAlerts() {
         const result = await getJson("/api/alerts");
-        const alerts = Array.isArray(result.alerts) ? result.alerts : [];
+        const allAlerts = Array.isArray(result.alerts) ? result.alerts : [];
+        showCustomAlert(allAlerts.find((item) => item.type === "custom_lsl"));
+        const alerts = allAlerts.filter((item) => item.type !== "custom_lsl");
         const severityRank = {
           Extreme: 0,
           Severe: 1,
@@ -1340,7 +1451,7 @@
         elements.alertAudio.play().then(() => {
           elements.alertVoiceButton.hidden = true;
         }).catch((error) => {
-          console.error("Could not play alret:", error);
+          console.error("Could not play alet:", error);
         });
       });
 
