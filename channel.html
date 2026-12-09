@@ -1339,19 +1339,12 @@
         elements.title.textContent = program.title;
         elements.creator.textContent = `Created by ${program.creator}`;
         elements.state.textContent = "ON AIR";
-        elements.playerMessage.textContent =
-          `Now airing: ${program.title}. Click the video if playback does not start.`;
-        elements.playerMessage.hidden = false;
 
         if (program.id !== currentMediaId) {
           currentMediaId = program.id;
+          elements.playerMessage.hidden = true;
+          elements.showAudio.pause();
           elements.showVoiceButton.hidden = true;
-          if (program.announcement_url) {
-            elements.showAudio.src = `${API_BASE}${program.announcement_url}`;
-            elements.showAudio.play().catch(() => {
-              elements.showVoiceButton.hidden = false;
-            });
-          }
           elements.video.src = `${API_BASE}${program.url}`;
           elements.video.load();
           elements.video.addEventListener(
